@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>7ESL Idioms 1–200 - Flashcards</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --success: #10b981;
+      --success-hover: #059669;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 16px 28px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    header h1 {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    select {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.9rem;
+      color: var(--text);
+      outline: none;
+      font-weight: 500;
+    }
+
+    .btn-shuffle {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .btn-shuffle:active { transform: scale(0.96); }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .badge-review {
+      background: #fef3c7;
+      color: #b45309;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Swipe & 3D Flip Scene */
+    .scene {
+      width: 100%;
+      height: 365px;
+      perspective: 1100px;
+      margin-bottom: 16px;
+      position: relative;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .swipe-wrapper {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      will-change: transform;
+    }
+
+    .swipe-wrapper.dragging {
+      transition: none;
+    }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: transform 0.52s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    .card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--card-bg);
+      border-radius: 22px;
+      box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.09);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 48px 24px 40px;
+      text-align: center;
+      border: 1.5px solid #e2e8f0;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: #f8fafc;
+      border: 2px solid #c7d2fe;
+      justify-content: flex-start;
+      padding-top: 52px;
+    }
+
+    .card-tag {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 8px;
+      max-width: 72%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-num {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .pos-pill {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #6366f1;
+      background: #eef2ff;
+      padding: 3px 10px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
+
+    .idiom-text {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .back-content {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      max-height: 260px;
+      padding-right: 2px;
+    }
+
+    .meaning-box {
+      background: #eef2ff;
+      border-radius: 14px;
+      padding: 12px 14px;
+      border: 1px solid #e0e7ff;
+    }
+
+    .meaning-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #6366f1;
+      margin-bottom: 4px;
+      letter-spacing: 0.4px;
+    }
+
+    .meaning-text {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.42;
+    }
+
+    .example-box {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 12px 14px;
+      border: 1px solid #e2e8f0;
+      text-align: left;
+    }
+
+    .example-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #059669;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .example-text {
+      font-size: 0.94rem;
+      color: #334155;
+      line-height: 1.48;
+      font-weight: 500;
+    }
+
+    .hint {
+      position: absolute;
+      bottom: 13px;
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    /* Swipe Stamps (รู้ / ทวนทีหลัง) */
+    .swipe-stamp {
+      position: absolute;
+      top: 52px;
+      padding: 6px 16px;
+      border-radius: 10px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 20;
+      border: 3px solid;
+      transition: opacity 0.08s linear;
+    }
+
+    .stamp-known {
+      left: 20px;
+      color: var(--success);
+      border-color: var(--success);
+      background: rgba(255, 255, 255, 0.92);
+      transform: rotate(-12deg);
+    }
+
+    .stamp-unknown {
+      right: 20px;
+      color: var(--danger);
+      border-color: var(--danger);
+      background: rgba(255, 255, 255, 0.92);
+      transform: rotate(12deg);
+    }
+
+    .swipe-guide {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      padding: 0 6px;
+    }
+
+    /* Action Buttons */
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.1s, background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn-unknown { background: var(--danger); }
+    .btn-unknown:hover { background: var(--danger-hover); }
+    .btn-known { background: var(--success); }
+    .btn-known:hover { background: var(--success-hover); }
+
+    /* Summary Screen */
+    .summary {
+      display: none;
+      background: var(--card-bg);
+      border-radius: 22px;
+      padding: 30px 22px;
+      text-align: center;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+    }
+
+    .summary h2 {
+      font-size: 1.45rem;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .score-box {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 20px 0;
+    }
+
+    .score-item {
+      flex: 1;
+      padding: 14px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+
+    .score-num {
+      font-size: 1.85rem;
+      font-weight: 800;
+    }
+
+    .summary-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      width: 100%;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>7ESL Idioms 1–200</h1>
+    <p id="totalSubtitle">รวมทั้งหมด 200 สำนวน (ปัดขวา = รู้ / ปัดซ้าย = ทวน)</p>
+  </header>
+
+  <div class="controls">
+    <select id="categorySelect" onchange="changeCategory()">
+      <option value="all">ทั้งหมดทุกชุด (200 สำนวน)</option>
+      <option value="1">ชุดที่ 1: Idioms 1–50</option>
+      <option value="2">ชุดที่ 2: Idioms 51–100</option>
+      <option value="3">ชุดที่ 3: Idioms 101–150</option>
+      <option value="4">ชุดที่ 4: Idioms 151–200</option>
+    </select>
+    <button class="btn-shuffle" onclick="shuffleDeck()">🔀 สลับการ์ด</button>
+  </div>
+
+  <div id="studyArea">
+    <div class="status-bar">
+      <span id="counterText">การ์ดที่ 1 / 1</span>
+      <span id="modeBadge"></span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="scene" id="cardScene">
+      <div class="swipe-wrapper" id="swipeWrapper">
+        <div class="swipe-stamp stamp-known" id="stampKnown">✅ รู้แล้ว</div>
+        <div class="swipe-stamp stamp-unknown" id="stampUnknown">🔁 ทวนทีหลัง</div>
+
+        <div class="card" id="flashcard">
+          <div class="card-face card-front">
+            <span class="card-tag" id="cardCatFront">ชุดที่ 1</span>
+            <span class="card-num" id="cardNumFront">#1</span>
+            <span class="pos-pill" id="posPill">idiom</span>
+            <div class="idiom-text" id="idiomText">Loading...</div>
+            <div class="hint">👆 แตะเพื่อพลิกดูคำแปล & ตัวอย่าง</div>
+          </div>
+          <div class="card-face card-back">
+            <span class="card-tag" id="cardCatBack">คำแปลและตัวอย่างประโยค</span>
+            <span class="card-num" id="cardNumBack">#1</span>
+            <div class="back-content">
+              <div class="meaning-box">
+                <div class="meaning-label" id="meaningLabel">คำแปล</div>
+                <div class="meaning-text" id="meaningText">...</div>
+              </div>
+              <div class="example-box">
+                <div class="example-label">💡 ตัวอย่างประโยค</div>
+                <div class="example-text" id="exampleText">...</div>
+              </div>
+            </div>
+            <div class="hint">👈 ปัดซ้าย: เก็บไว้ทวน | ปัดขวา: รู้ 👉</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="swipe-guide">
+      <span>⬅️ ปัดซ้าย (เก็บไว้ทวน)</span>
+      <span>ปัดขวา (รู้แล้ว) ➡️</span>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-unknown" onclick="triggerSwipe('left')">❌ เก็บไว้ทวน</button>
+      <button class="btn btn-known" onclick="triggerSwipe('right')">✅ รู้แล้ว</button>
+    </div>
+  </div>
+
+  <div class="summary" id="summaryArea">
+    <h2 id="summaryTitle">จบรอบนี้แล้ว! 🎉</h2>
+    <p id="summaryDesc" style="color: var(--muted);">สรุปผลการท่องจำของคุณ</p>
+    <div class="score-box">
+      <div class="score-item">
+        <div class="score-num" style="color: var(--success);" id="knownCount">0</div>
+        <div style="font-size: 0.88rem; color: var(--muted);">จำได้ (ปัดขวา)</div>
+      </div>
+      <div class="score-item">
+        <div class="score-num" style="color: var(--danger);" id="unknownCount">0</div>
+        <div style="font-size: 0.88rem; color: var(--muted);">เก็บไว้ทวน (ปัดซ้าย)</div>
+      </div>
+    </div>
+    <div class="summary-btns">
+      <button class="btn btn-primary" id="reviewBtn" onclick="startReview()">🔁 ทวนเฉพาะคำที่ปัดซ้าย</button>
+      <button class="btn btn-outline" onclick="changeCategory()">🔄 เริ่มใหม่ทั้งหมด</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const allCards = [
+    { id: 1, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Bit Much", pos: "phrase", th: "มากเกินไป / เกินความพอดี", ex: "Ten dollars for a cup of coffee is a bit much. (กาแฟแก้วละสิบดอลลาร์นี่มันแพงเกินไปหน่อยนะ)" },
+    { id: 2, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Bite at the Cherry", pos: "idiom", th: "โอกาสดีที่ไม่ได้มีสำหรับทุกคน", ex: "Not everyone gets a bite at the cherry in this competitive industry. (ไม่ใช่ทุกคนที่จะได้รับโอกาสดีๆ ในวงการที่มีการแข่งขันสูงนี้)" },
+    { id: 3, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Busy Bee", pos: "noun phrase", th: "คนที่ขยันและยุ่งอยู่ตลอดเวลา", ex: "She has been a busy bee all morning preparing for the party. (เธอยุ่งหัวหมุนมาตลอดทั้งเช้าเพื่อเตรียมงานปาร์ตี้)" },
+    { id: 4, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Cat Has Nine Lives", pos: "proverb", th: "แมวมีเก้าชีวิต / คนที่รอดพ้นจากอันตรายได้อย่างน่าอัศจรรย์", ex: "He survived three serious car crashes; people say a cat has nine lives. (เขารอดชีวิตจากอุบัติเหตุรถชนรุนแรงถึงสามครั้ง คนเลยบอกว่าเขาดวงแข็งเหมือนแมวเก้าชีวิต)" },
+    { id: 5, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Cat Nap", pos: "noun", th: "การงีบหลับช่วงสั้น ๆ", ex: "I usually take a quick cat nap after lunch to recharge. (ฉันมักจะงีบหลับสั้นๆ หลังมื้อเที่ยงเพื่อเติมพลัง)" },
+    { id: 6, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Cat in Gloves Catches No Mice", pos: "proverb", th: "หากระมัดระวังมากเกินไปก็อาจพลาดโอกาส", ex: "You need to take risks in business; a cat in gloves catches no mice. (คุณต้องกล้าเสี่ยงในการทำธุรกิจ มัวแต่ระวังตัวแจจะไม่ได้อะไรเลย)" },
+    { id: 7, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Cold Day in July", pos: "idiom", th: "สิ่งที่ไม่มีวันเกิดขึ้น", ex: "It will be a cold day in July before he apologizes to us. (ไม่มีทางซะหรอกที่เขาจะยอมขอโทษพวกเรา)" },
+    { id: 8, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Cold Fish", pos: "noun phrase", th: "คนที่เย็นชา ไม่ค่อยแสดงความรู้สึก", ex: "Our new neighbor seems like a bit of a cold fish; he never smiles. (เพื่อนบ้านใหม่ของเราดูเป็นคนเย็นชานิดหน่อย เขาไม่เคยยิ้มเลย)" },
+    { id: 9, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Cut Above", pos: "idiom", th: "เหนือกว่า / มีคุณภาพดีกว่า", ex: "This restaurant's service is a cut above the rest in town. (การบริการของร้านอาหารนี้เหนือกว่าที่อื่นในเมือง)" },
+    { id: 10, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Cut Below", pos: "idiom", th: "ด้อยกว่า / มีคุณภาพต่ำกว่า", ex: "His latest novel is a cut below his earlier works. (นิยายเล่มล่าสุดของเขาคุณภาพด้อยกว่าผลงานยุคแรกๆ)" },
+    { id: 11, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Day Late and a Dollar Short", pos: "idiom", th: "มาช้าเกินไปจนแทบไม่มีประโยชน์", ex: "Their apology was a day late and a dollar short after the damage was done. (คำขอโทษของพวกเขามาช้าเกินไปหลังจากความเสียหายเกิดขึ้นแล้ว)" },
+    { id: 12, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Lot on One’s Plate", pos: "idiom", th: "มีภาระหรือเรื่องให้รับผิดชอบมากมาย", ex: "I can't take on another project right now; I already have a lot on my plate. (ตอนนี้ฉันรับโปรเจกต์เพิ่มไม่ไหวแล้ว งานล้นมือไปหมด)" },
+    { id: 13, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Million and One", pos: "idiom", th: "มากมายเหลือคณานับ", ex: "I have a million and one things to do before I go on vacation. (ฉันมีเรื่องต้องทำเป็นล้านอย่างก่อนจะไปพักร้อน)" },
+    { id: 14, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Notch Above", pos: "idiom", th: "อยู่ในระดับที่เหนือกว่า", ex: "The hotel's rooftop bar is a notch above any other in the city. (บาร์บนดาดฟ้าของโรงแรมนี้มีระดับเหนือกว่าที่อื่นในเมือง)" },
+    { id: 15, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Penny Saved Is a Penny Earned", pos: "proverb", th: "เงินที่ประหยัดได้ก็คือเงินที่หามาได้", ex: "Cook at home instead of eating out—a penny saved is a penny earned. (ทำอาหารกินเองแทนการออกไปกินข้างนอก ประหยัดได้ก็เหมือนหาเงินได้)" },
+    { id: 16, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Penny for Your Thoughts", pos: "idiom", th: "กำลังคิดอะไรอยู่หรือ?", ex: "You've been quiet for a while. A penny for your thoughts? (คุณเงียบไปพักใหญ่แล้วนะ กำลังคิดอะไรอยู่หรือเปล่า?)" },
+    { id: 17, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Picture Is Worth a Thousand Words", pos: "proverb", th: "ภาพหนึ่งภาพสื่อความหมายได้ดีกว่าคำพูดนับพันคำ", ex: "Look at her joyful expression; truly, a picture is worth a thousand words. (ดูสีหน้าแห่งความสุขของเธอสิ ภาพหนึ่งภาพแทนคำพูดได้นับพันจริงๆ)" },
+    { id: 18, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Plum Job", pos: "noun phrase", th: "งานที่ดี สบาย และให้ผลตอบแทนสูง", ex: "She landed a plum job at an international tech firm. (เธอได้งานสุดปังทั้งเงินดีและสวัสดิการเยี่ยมที่บริษัทเทคโนโลยีข้ามชาติ)" },
+    { id: 19, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Rare Bird", pos: "noun phrase", th: "คนหรือสิ่งที่หาได้ยาก", ex: "An honest and humble politician is a rare bird nowadays. (นักการเมืองที่ซื่อสัตย์และถ่อมตัวเป็นสิ่งที่หาได้ยากในสมัยนี้)" },
+    { id: 20, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Scaredy-Cat", pos: "noun", th: "คนขี้กลัว", ex: "Don't be such a scaredy-cat; the roller coaster isn't that fast! (อย่าขี้กลัวไปหน่อยเลย รถไฟเหาะไม่ได้เร็วขนาดนั้นสักหน่อย!)" },
+    { id: 21, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Second Bite at the Cherry", pos: "idiom", th: "โอกาสครั้งที่สอง", ex: "After failing the interview once, he got a second bite at the cherry. (หลังจากสัมภาษณ์ไม่ผ่านในครั้งแรก เขาก็ได้รับโอกาสครั้งที่สอง)" },
+    { id: 22, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Sight for Sore Eyes", pos: "idiom", th: "คนหรือภาพที่เห็นแล้วรู้สึกยินดี", ex: "After a long, tiring flight, seeing my family was a sight for sore eyes. (หลังจากนั่งเครื่องบินเหนื่อยๆ การได้เห็นหน้าครอบครัวเป็นภาพที่ชื่นใจที่สุด)" },
+    { id: 23, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Sitting Duck", pos: "noun phrase", th: "เป้าหมายที่ตกเป็นฝ่ายเสียเปรียบและถูกเล่นงานได้ง่าย", ex: "Without security cameras, the store was a sitting duck for thieves. (เมื่อไม่มีกล้องวงจรปิด ร้านค้าก็กลายเป็นเป้านิ่งให้ขโมยเข้ามาได้ง่ายๆ)" },
+    { id: 24, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Snowball’s Chance in Hell", pos: "idiom", th: "แทบไม่มีโอกาสเป็นไปได้", ex: "Without studying, he doesn't have a snowball's chance in hell of passing. (ถ้าไม่อ่านหนังสือเลย เขาไม่มีทางสอบผ่านได้อย่างแน่นอน)" },
+    { id: 25, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Stitch in Time Saves Nine", pos: "proverb", th: "รีบแก้ปัญหาตั้งแต่เนิ่น ๆ ก่อนจะบานปลาย", ex: "Fix that small leak in the roof now—a stitch in time saves nine. (รีบซ่อมรอยรั่วเล็กๆ บนหลังคาตอนนี้เลย ก่อนที่มันจะพังหนักกว่าเดิม)" },
+    { id: 26, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "A Stone’s Throw", pos: "idiom", th: "อยู่ใกล้มาก / ระยะเพียงนิดเดียว", ex: "Our new apartment is just a stone's throw from the train station. (อพาร์ตเมนต์ใหม่ของเราอยู่ใกล้สถานีรถไฟนิดเดียวเอง)" },
+    { id: 27, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "Alive and Kicking", pos: "idiom", th: "ยังมีชีวิตอยู่และแข็งแรงดี", ex: "My 90-year-old grandfather is still alive and kicking! (คุณปู่วัย 90 ปีของฉันยังคงแข็งแรงและกระฉับกระเฉงดีอยู่เลย!)" },
+    { id: 28, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "All Along", pos: "adverbial phrase", th: "ตลอดเวลาที่ผ่านมา", ex: "I knew all along that she would win the competition. (ฉันรู้อยู่แล้วตลอดเวลาว่าเธอจะต้องชนะการแข่งขัน)" },
+    { id: 29, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "All and Sundry", pos: "idiom", th: "ทุกคนโดยไม่ยกเว้น", ex: "She invited all and sundry to her wedding celebration. (เธอเชิญทุกคนโดยไม่ยกเว้นมาร่วมงานฉลองแต่งงาน)" },
+    { id: 30, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "All Bark and No Bite", pos: "idiom", th: "ดีแต่พูดข่มขู่ แต่ไม่กล้าทำจริง", ex: "Don't worry about the manager's threats; he's all bark and no bite. (ไม่ต้องกังวลคำขู่ของผู้จัดการหรอก เขาดีแต่พูดแต่ไม่กล้าทำจริง)" },
+    { id: 31, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "All Dressed Up and Nowhere to Go", pos: "idiom", th: "แต่งตัวพร้อมแล้วแต่ไม่มีที่ให้ไป", ex: "The party was canceled at the last minute, leaving us all dressed up and nowhere to go. (ปาร์ตี้ถูกยกเลิกกะทันหัน ทำให้พวกเราแต่งตัวเก้อเลย)" },
+    { id: 32, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "All Ears", pos: "idiom", th: "ตั้งใจฟังอย่างเต็มที่", ex: "Tell me what happened at the meeting—I'm all ears! (เล่ามาเลยว่าเกิดอะไรขึ้นในที่ประชุม ฉันตั้งใจฟังเต็มที่แล้ว!)" },
+    { id: 33, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "All Eyes and Ears", pos: "idiom", th: "ตั้งใจสังเกตและรับฟัง", ex: "The students were all eyes and ears during the science experiment. (นักเรียนต่างตั้งใจดูและฟังอย่างจดจ่อระหว่างการทดลองวิทยาศาสตร์)" },
+    { id: 34, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "All Eyes Are On", pos: "idiom", th: "ทุกคนกำลังจับตามอง", ex: "All eyes are on the young athlete as she steps onto the track. (ทุกสายตาต่างจับจ้องไปที่นักกีฬารุ่นเยาว์ขณะที่เธอก้าวลงสู่ลู่วิ่ง)" },
+    { id: 35, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "All Fur Coat and No Knickers", pos: "idiom", th: "ดูดีเพียงภายนอก แต่ขาดเนื้อหาหรือคุณภาพที่แท้จริง", ex: "That luxury hotel is all fur coat and no knickers; the service is terrible. (โรงแรมหรูแห่งนั้นดีแต่เปลือกนอก บริการแย่มาก)" },
+    { id: 36, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "All Hands on Deck", pos: "idiom", th: "ทุกคนต้องร่วมมือช่วยกัน", ex: "We have a tight deadline tomorrow, so it's all hands on deck today. (พรุ่งนี้กำหนดส่งงานกระชั้นชิดมาก วันนี้ทุกคนต้องช่วยกันเต็มที่)" },
+    { id: 37, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "All Hat and No Cattle", pos: "idiom", th: "คนที่ชอบโอ้อวดแต่ไม่มีความสามารถจริง", ex: "He talks like an expert, but he's really all hat and no cattle. (เขาพูดจาเหมือนผู้เชี่ยวชาญ แต่จริงๆ แล้วดีแต่โม้ไม่มีฝีมือ)" },
+    { id: 38, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "All Hell Breaks Loose", pos: "idiom", th: "เกิดความวุ่นวายอย่างหนัก", ex: "When the power went out during the concert, all hell broke loose. (ตอนที่ไฟดับระหว่างคอนเสิร์ต ความโกลาหลวุ่นวายก็เกิดขึ้นทันที)" },
+    { id: 39, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "All in a Day’s Work", pos: "idiom", th: "เป็นเรื่องปกติของงานที่ทำ", ex: "Dealing with angry customers is all in a day's work for a receptionist. (การรับมือกับลูกค้าที่อารมณ์เสียเป็นเรื่องปกติของงานพนักงานต้อนรับ)" },
+    { id: 40, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "All in Good Time", pos: "idiom", th: "ทุกอย่างจะเกิดขึ้นในเวลาที่เหมาะสม", ex: "Be patient; you will get your promotion all in good time. (ใจเย็นๆ เดี๋ยวคุณก็จะได้เลื่อนตำแหน่งเมื่อถึงเวลาที่เหมาะสม)" },
+    { id: 41, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "All It’s Cracked Up to Be", pos: "idiom", th: "ดีอย่างที่ได้รับการกล่าวอ้างไว้", ex: "The new restaurant wasn't all it's cracked up to be; the food was bland. (ร้านอาหารเปิดใหม่ไม่ได้ดีอย่างที่เขาลือกัน อาหารจืดชืดมาก)" },
+    { id: 42, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "All Mouth and No Trousers", pos: "idiom", th: "ดีแต่พูดโอ้อวด แต่ไม่มีการกระทำจริง", ex: "He boasts about being brave, yet he's all mouth and no trousers. (เขาคุยโวว่าตัวเองกล้าหาญ แต่จริงๆ ดีแต่ปาก)" },
+    { id: 43, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "All Over But the Shouting", pos: "idiom", th: "ทุกอย่างจบลงแล้ว เหลือเพียงการประกาศผล", ex: "With a 30-point lead in the final minute, the game is all over but the shouting. (นำห่างถึง 30 แต้มในนาทีสุดท้าย เกมนี้รู้ผลแพ้ชนะแน่นอนแล้ว)" },
+    { id: 44, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "All Thumbs", pos: "idiom", th: "ซุ่มซ่าม / ทำอะไรไม่คล่อง", ex: "Sorry I dropped your cup—I'm all thumbs this morning! (ขอโทษที่ทำแก้วคุณตก เช้านี้ฉันซุ่มซ่ามหยิบจับอะไรไม่ถนัดเลย!)" },
+    { id: 45, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "All Told", pos: "phrase", th: "เมื่อนับรวมทั้งหมดแล้ว", ex: "All told, the charity event raised over fifty thousand dollars. (เมื่อนับรวมทั้งหมดแล้ว งานการกุศลระดมทุนได้กว่าห้าหมื่นดอลลาร์)" },
+    { id: 46, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "All Very Well", pos: "phrase", th: "ก็จริงอยู่ / ก็ฟังดูดีอยู่หรอก", ex: "Your plan is all very well in theory, but will it work in practice? (แผนของคุณก็ฟังดูดีในทางทฤษฎีนะ แต่จะทำได้จริงไหม?)" },
+    { id: 47, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "All Wet", pos: "idiom", th: "เข้าใจผิดอย่างสิ้นเชิง", ex: "If you think he's going to lend you money, you're all wet. (ถ้าคุณคิดว่าเขาจะให้คุณยืมเงิน คุณเข้าใจผิดอย่างแรงเลยล่ะ)" },
+    { id: 48, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "All in One Piece", pos: "idiom", th: "ปลอดภัยดี / ไม่ได้รับอันตราย", ex: "The road was icy, so we were relieved to arrive home all in one piece. (ถนนลื่นมาก พวกเราจึงโล่งใจที่กลับมาถึงบ้านอย่างปลอดภัยครบสามสิบสอง)" },
+    { id: 49, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "Along the Lines of", pos: "phrase", th: "ในลักษณะเดียวกับ / ประมาณว่า", ex: "We are looking for a logo design along the lines of minimalist art. (เรากำลังมองหาดีไซน์โลโก้ในแนวทางเดียวกับศิลปะมินิมอล)" },
+    { id: 50, cat: "1", catName: "ชุดที่ 1 (1–50)", en: "Amateur Hour", pos: "noun phrase", th: "การแสดงความไร้ความสามารถหรือขาดความเป็นมืออาชีพ", ex: "The poorly organized presentation felt like complete amateur hour. (การนำเสนอที่จัดเตรียมมาอย่างแย่ดูไม่เป็นมืออาชีพเอาเสียเลย)" },
+    { id: 51, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Amber Gambler", pos: "noun", th: "คนที่เร่งความเร็วเพื่อขับผ่านสี่แยกก่อนสัญญาณไฟเปลี่ยนเป็นสีแดง", ex: "Watch out for amber gamblers speeding through the intersection. (ระวังพวกชอบเร่งเครื่องฝ่าไฟเหลืองตรงสี่แยกด้วย)" },
+    { id: 52, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Amber Nectar", pos: "noun", th: "เบียร์ (สำนวนภาษาอังกฤษแบบบริติช)", ex: "After a long week, he enjoyed a cold glass of amber nectar at the pub. (หลังจากทำงานหนักมาทั้งสัปดาห์ เขาก็เพลิดเพลินกับเบียร์เย็นๆ สักแก้วที่ผับ)" },
+    { id: 53, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "The American Dream", pos: "noun", th: "ความเชื่อว่าความขยันและความพยายามนำไปสู่ความสำเร็จและความมั่งคั่ง", ex: "Many immigrants moved to the US in pursuit of the American Dream. (ผู้อพยพจำนวนมากย้ายไปสหรัฐฯ เพื่อไล่ตามความฝันแบบอเมริกัน)" },
+    { id: 54, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "An Apple a Day Keeps the Doctor Away", pos: "proverb", th: "การกินอาหารที่มีประโยชน์ช่วยให้สุขภาพแข็งแรง", ex: "Eat plenty of fruits and vegetables—an apple a day keeps the doctor away. (กินผักผลไม้เยอะๆ การกินอาหารที่ดีช่วยป้องกันโรคภัยไข้เจ็บได้)" },
+    { id: 55, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "An Axe to Grind", pos: "idiom", th: "มีเรื่องขุ่นเคืองหรือผลประโยชน์ส่วนตัวที่ต้องการเรียกร้อง", ex: "She has no axe to grind; she is just offering objective advice. (เธอไม่ได้มีวาระซ่อนเร้นหรือผลประโยชน์แอบแฝง เธอแค่ให้คำแนะนำอย่างเป็นกลาง)" },
+    { id: 56, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "An Early Bird", pos: "noun", th: "คนที่ตื่นเช้าหรือเริ่มทำงานก่อนคนอื่น", ex: "My mom is an early bird who goes jogging at 5 AM every day. (แม่ของฉันเป็นคนตื่นเช้าที่ออกไปวิ่งจ็อกกิ้งตอนตีห้าทุกวัน)" },
+    { id: 57, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "An Eye for an Eye", pos: "idiom", th: "ตาต่อตา ฟันต่อฟัน / การตอบโต้ด้วยการกระทำแบบเดียวกัน", ex: "Revenge based on 'an eye for an eye' only creates more conflict. (การแก้แค้นแบบตาต่อตาฟันต่อฟันมีแต่จะสร้างความขัดแย้งเพิ่มขึ้น)" },
+    { id: 58, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "An Offer One Can't Refuse", pos: "noun phrase", th: "ข้อเสนอที่ดีจนยากจะปฏิเสธ", ex: "Doubling my current salary was an offer I couldn't refuse. (การเพิ่มเงินเดือนให้เป็นสองเท่าจากเดิมเป็นข้อเสนอที่ฉันปฏิเสธไม่ลงจริงๆ)" },
+    { id: 59, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Ancient History", pos: "noun phrase", th: "เรื่องในอดีตที่ผ่านไปนานแล้ว", ex: "Forget about that mistake; it's ancient history now. (ลืมความผิดพลาดนั้นไปเถอะ ตอนนี้มันเป็นเรื่องอดีตไปนานแล้ว)" },
+    { id: 60, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "And All That", pos: "phrase", th: "และอื่น ๆ อีกมากมาย / และอะไรทำนองนั้น", ex: "She loves classic movies, vintage fashion, and all that. (เธอชอบหนังคลาสสิก แฟชั่นวินเทจ และอะไรทำนองนั้น)" },
+    { id: 61, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Apples and Oranges", pos: "idiom", th: "สิ่งสองสิ่งที่แตกต่างกันจนเปรียบเทียบกันไม่ได้", ex: "Comparing living in a big city to a quiet village is like apples and oranges. (การเปรียบเทียบชีวิตในเมืองใหญ่กับหมู่บ้านเงียบสงบมันคนละเรื่องกันเลย เทียบกันไม่ได้)" },
+    { id: 62, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Arm Candy", pos: "noun", th: "คนหน้าตาดีที่พาไปออกงานสังคมเพื่อเสริมภาพลักษณ์", ex: "The actor brought a famous model to the gala as arm candy. (นักแสดงหนุ่มควงนางแบบชื่อดังไปงานกาล่าเพื่อเสริมภาพลักษณ์)" },
+    { id: 63, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Armed to the Teeth", pos: "idiom", th: "มีอาวุธหรืออุปกรณ์ป้องกันครบครัน", ex: "The special forces entered the building armed to the teeth. (หน่วยรบพิเศษบุกเข้าไปในอาคารพร้อมอาวุธครบมือ)" },
+    { id: 64, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Around the Clock", pos: "idiom", th: "ตลอด 24 ชั่วโมง / ตลอดเวลา", ex: "Doctors and nurses worked around the clock to save the patients. (แพทย์และพยาบาลทำงานตลอด 24 ชั่วโมงเพื่อช่วยชีวิตผู้ป่วย)" },
+    { id: 65, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "As American as Apple Pie", pos: "idiom", th: "เป็นแบบฉบับของอเมริกันอย่างแท้จริง", ex: "Baseball and backyard barbecues are as American as apple pie. (เบสบอลและบาร์บีคิวหลังบ้านเป็นวัฒนธรรมอเมริกันขนานแท้)" },
+    { id: 66, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "As Far as I Can Throw Someone", pos: "idiom", th: "ไม่ไว้วางใจใครเลย", ex: "He's lied before, so I trust him only as far as I can throw him. (เขาเคยโกหกมาก่อน ฉันจึงไม่ไว้ใจเขาเลยแม้แต่นิดเดียว)" },
+    { id: 67, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "As Fit as a Fiddle", pos: "simile", th: "สุขภาพแข็งแรงและสมบูรณ์ดี", ex: "Despite being 75, she exercises daily and is as fit as a fiddle. (แม้อายุ 75 ปีแล้ว เธอก็ออกกำลังกายทุกวันและสุขภาพแข็งแรงสมบูรณ์มาก)" },
+    { id: 68, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "As Pale as a Ghost", pos: "simile", th: "ซีดเผือดราวกับผี", ex: "When he heard the bad news, his face turned as pale as a ghost. (พอได้ยินข่าวร้าย หน้าของเขาก็ซีดเผือดราวกับผี)" },
+    { id: 69, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "As Poor as a Church Mouse", pos: "simile", th: "ยากจนมาก", ex: "When I was a college student, I was as poor as a church mouse. (สมัยเรียนมหาวิทยาลัย ฉันยากจนกรอบแกรบสุดๆ)" },
+    { id: 70, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "As Red as a Cherry", pos: "simile", th: "แดงจัด", ex: "Her cheeks turned as red as a cherry when she was complimented. (แก้มของเธอแดงก่ำเหมือนลูกเชอร์รี่เมื่อได้รับคำชม)" },
+    { id: 71, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Asleep at the Wheel", pos: "idiom", th: "ขาดความระมัดระวังหรือละเลยหน้าที่", ex: "Management was asleep at the wheel when the security breach happened. (ฝ่ายบริหารละเลยหน้าที่ตอนที่เกิดเหตุข้อมูลรั่วไหล)" },
+    { id: 72, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "At Death's Door", pos: "idiom", th: "อยู่ในสภาพอาการหนักมาก", ex: "The stray dog was at death's door before the vet rescued it. (สุนัขจรจัดตัวนั้นอาการโคม่าปางตายก่อนที่สัตวแพทย์จะช่วยไว้ได้)" },
+    { id: 73, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "At Each Other's Throats", pos: "idiom", th: "ทะเลาะหรือขัดแย้งกันอย่างรุนแรง", ex: "The two business partners were constantly at each other's throats. (หุ้นส่วนธุรกิจสองคนนั้นทะเลาะขัดแย้งกันอย่างรุนแรงอยู่ตลอดเวลา)" },
+    { id: 74, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "At Loggerheads", pos: "idiom", th: "มีความเห็นขัดแย้งกันอย่างต่อเนื่อง", ex: "The union and the company have been at loggerheads over wages. (สหภาพแรงงานและบริษัทมีความเห็นขัดแย้งกันเรื่องค่าจ้างมาตลอด)" },
+    { id: 75, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "At Sixes and Sevens", pos: "idiom", th: "อยู่ในสภาพสับสนหรือไม่เป็นระเบียบ", ex: "We just moved into the new house, so everything is still at sixes and sevens. (เราเพิ่งย้ายเข้าบ้านใหม่ ทุกอย่างจึงยังระเกะระกะไม่เป็นระเบียบ)" },
+    { id: 76, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "At Wit's End", pos: "idiom", th: "จนปัญญา / ไม่รู้จะทำอย่างไรต่อ", ex: "I'm at my wit's end trying to figure out why the computer won't boot. (ฉันจนปัญญาแล้วกับการพยายามหาสาเหตุว่าทำไมคอมพิวเตอร์ถึงเปิดไม่ติด)" },
+    { id: 77, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "At the Drop of a Hat", pos: "idiom", th: "ทันทีทันใด / โดยไม่ลังเล", ex: "She is always ready to travel at the drop of a hat. (เธอพร้อมจะออกเดินทางทันทีทุกเมื่อโดยไม่ลังเล)" },
+    { id: 78, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "At the Eleventh Hour", pos: "idiom", th: "ในนาทีสุดท้าย / ในช่วงเวลาคับขัน", ex: "The peace agreement was signed at the eleventh hour, avoiding war. (ข้อตกลงสันติภาพได้รับการลงนามในนาทีสุดท้าย ช่วยหลีกเลี่ยงสงครามไว้ได้)" },
+    { id: 79, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "At the End of One's Rope", pos: "idiom", th: "หมดความอดทนหรือหมดกำลังใจ", ex: "After months of noisy construction next door, I'm at the end of my rope. (หลังจากทนเสียงก่อสร้างข้างบ้านมาหลายเดือน ฉันก็หมดความอดทนแล้ว)" },
+    { id: 80, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "At the End of the Day", pos: "idiom", th: "ท้ายที่สุดแล้ว / เมื่อพิจารณาทุกอย่างโดยรวม", ex: "At the end of the day, your health is more important than money. (ท้ายที่สุดแล้ว สุขภาพของคุณย่อมสำคัญกว่าเงินทอง)" },
+    { id: 81, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Babe in the Woods", pos: "noun phrase", th: "คนไร้เดียงสาและไม่มีประสบการณ์", ex: "In the cutthroat world of politics, he is just a babe in the woods. (ในโลกการเมืองที่เชือดเฉือน เขาเป็นเพียงมือใหม่ที่ไร้เดียงสา)" },
+    { id: 82, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Babe Magnet", pos: "noun phrase", th: "ผู้ชายที่มีเสน่ห์ดึงดูดผู้หญิง", ex: "He bought a convertible thinking it would make him a babe magnet. (เขาซื้อรถเปิดประทุนโดยคิดว่ามันจะทำให้เขามีเสน่ห์ดึงดูดสาวๆ)" },
+    { id: 83, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Baby Blues", pos: "noun", th: "ภาวะเศร้าหลังคลอดบุตร", ex: "Many new mothers experience mild baby blues during the first few weeks. (คุณแม่มือใหม่หลายคนเผชิญกับภาวะซึมเศร้าหลังคลอดในช่วงสองสามสัปดาห์แรก)" },
+    { id: 84, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Baby Boomer", pos: "noun", th: "บุคคลที่เกิดในช่วงหลังสงครามโลกครั้งที่สอง ซึ่งมีอัตราการเกิดสูง", ex: "Many baby boomers are now retiring from the workforce. (คนรุ่นเบบี้บูมเมอร์จำนวนมากกำลังเกษียณอายุจากการทำงาน)" },
+    { id: 85, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Babysitter Test", pos: "noun", th: "การทดสอบอย่างไม่เป็นทางการว่าระบบหรืออุปกรณ์ใช้งานง่ายเพียงใด", ex: "A smart home remote should be simple enough to pass the babysitter test. (รีโมตบ้านอัจฉริยะควรใช้งานง่ายพอที่จะผ่านการทดสอบความเข้าใจง่ายสำหรับทุกคน)" },
+    { id: 86, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Back and Forth", pos: "adverbial phrase", th: "ไปมา / โต้ตอบกันไปมา", ex: "They sent emails back and forth all afternoon to finalize the deal. (พวกเขาส่งอีเมลโต้ตอบกันไปมาตลอดบ่ายเพื่อสรุปข้อตกลง)" },
+    { id: 87, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Back at You", pos: "phrase", th: "เช่นกัน / ขอให้คุณได้รับสิ่งเดียวกัน", ex: "'Have a great weekend!' — 'Thanks, right back at you!' ('ขอให้มีความสุขในวันหยุดสุดสัปดาห์นะ!' — 'ขอบคุณ ขอให้คุณมีความสุขเช่นกัน!')" },
+    { id: 88, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "On the Back Burner", pos: "idiom", th: "พักเรื่องไว้ก่อน / ยังไม่ใช่เรื่องเร่งด่วน", ex: "We had to put our vacation plans on the back burner due to work. (เราต้องพับแผนเที่ยวพักร้อนไว้ก่อนเนื่องจากติดงาน)" },
+    { id: 89, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Back Forty", pos: "noun phrase", th: "ที่ดินบริเวณห่างไกลหรือเข้าถึงยาก", ex: "Grandpa keeps his old tractor out in the back forty. (คุณปู่จอดรถแทรกเตอร์คันเก่าไว้ที่ท้ายไร่ไกลโพ้น)" },
+    { id: 90, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Back of Beyond", pos: "idiom", th: "สถานที่ห่างไกลมาก", ex: "They bought a quiet cabin in the back of beyond with no cell signal. (พวกเขาซื้อกระท่อมเงียบสงบในที่ห่างไกลปืนเที่ยงจนไม่มีสัญญาณมือถือ)" },
+    { id: 91, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Back Office", pos: "noun", th: "ฝ่ายงานสนับสนุนหรือฝ่ายธุรการขององค์กร", ex: "The IT and accounting departments work in the back office. (แผนกไอทีและบัญชีทำงานอยู่ในส่วนสนับสนุนหลังบ้าน)" },
+    { id: 92, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Back in the Day", pos: "idiom", th: "ในสมัยก่อน / เมื่อก่อน", ex: "Back in the day, we didn't have smartphones to look up directions. (ในสมัยก่อน เรายังไม่มีสมาร์ทโฟนไว้เปิดดูแผนที่นำทาง)" },
+    { id: 93, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Back on One's Feet", pos: "idiom", th: "กลับมาฟื้นตัวได้อีกครั้ง ทั้งด้านร่างกายหรือการเงิน", ex: "It took him six months to get back on his feet after losing his job. (เขาใช้เวลาหกเดือนกว่าจะตั้งหลักทางการเงินได้อีกครั้งหลังตกงาน)" },
+    { id: 94, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Back the Wrong Horse", pos: "idiom", th: "สนับสนุนฝ่ายที่แพ้หรือเลือกผิดข้าง", ex: "Investors who backed the wrong horse lost millions in the startup crash. (นักลงทุนที่เลือกสนับสนุนผิดบริษัทสูญเงินหลายล้านเมื่อสตาร์ทอัพล้มละลาย)" },
+    { id: 95, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Back to Square One", pos: "idiom", th: "กลับไปเริ่มต้นใหม่ตั้งแต่แรก", ex: "The client rejected our design, so we are back to square one. (ลูกค้าปฏิเสธงานออกแบบของเรา เราจึงต้องกลับไปเริ่มต้นนับหนึ่งใหม่)" },
+    { id: 96, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Back to the Drawing Board", pos: "idiom", th: "ต้องกลับไปวางแผนใหม่ทั้งหมด", ex: "The prototype failed the safety test, so it's back to the drawing board. (ต้นแบบไม่ผ่านการทดสอบความปลอดภัย จึงต้องกลับไปวางแผนออกแบบใหม่ทั้งหมด)" },
+    { id: 97, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Basket Case", pos: "noun", th: "คนที่รับมือกับความกดดันหรือสถานการณ์ต่าง ๆ ได้ยาก", ex: "Before a big exam, I turn into a total basket case from nervousness. (ก่อนสอบใหญ่ ฉันจะสติแตกเพราะความตื่นเต้นจนรับมืออะไรไม่ค่อยได้)" },
+    { id: 98, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Batten Down the Hatches", pos: "idiom", th: "เตรียมรับมือกับปัญหาหรือช่วงเวลาที่ยากลำบาก", ex: "A major storm is approaching; we need to batten down the hatches. (พายุใหญ่กำลังใกล้เข้ามา เราต้องเตรียมรับมือสถานการณ์วิกฤตให้พร้อม)" },
+    { id: 99, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Be a Barrel of Laughs", pos: "idiom", th: "เป็นคนหรือสิ่งที่สนุกสนานมาก", ex: "Going on road trips with Sarah is always a barrel of laughs. (การไปเที่ยวขับรถทางไกลกับซาร่าห์สนุกสนานเฮฮาเสมอ)" },
+    { id: 100, cat: "2", catName: "ชุดที่ 2 (51–100)", en: "Be a Cold Day in Hell", pos: "idiom", th: "ไม่มีวันเกิดขึ้นอย่างแน่นอน", ex: "It'll be a cold day in hell before I lend him my car again. (ไม่มีทางซะหรอกที่ฉันจะให้เขายืมรถอีกเป็นครั้งที่สอง)" },
+    { id: 101, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Be an Item", pos: "idiom", th: "เป็นคู่รักกัน / คบหาดูใจกัน", ex: "Have you heard? Tom and Lisa are officially an item now! (ได้ยินข่าวหรือยัง? ตอนนี้ทอมกับลิซ่าคบเป็นแฟนกันอย่างเป็นทางการแล้ว!)" },
+    { id: 102, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Be Footloose and Fancy-Free", pos: "idiom", th: "เป็นอิสระ ไม่มีพันธะหรือภาระผูกพัน", ex: "After graduating, he spent a year traveling while footloose and fancy-free. (หลังเรียนจบ เขาใช้เวลาหนึ่งปีท่องเที่ยวอย่างอิสระไร้ภาระผูกพัน)" },
+    { id: 103, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Be Head Over Heels", pos: "idiom", th: "ตกหลุมรักอย่างหัวปักหัวปำ", ex: "He is completely head over heels in love with his new girlfriend. (เขาตกหลุมรักแฟนใหม่ของเขาอย่างหัวปักหัวปำ)" },
+    { id: 104, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Be Like Chalk and Cheese", pos: "idiom", th: "แตกต่างกันอย่างสิ้นเชิง", ex: "Although they are twins, their personalities are like chalk and cheese. (แม้จะเป็นฝาแฝดกัน แต่นิสัยของพวกเขาแตกต่างกันราวฟ้ากับเหว)" },
+    { id: 105, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Be Lovey-Dovey", pos: "adjective", th: "แสดงความรักต่อกันอย่างหวานชื่น", ex: "The newlyweds were being all lovey-dovey during dinner. (คู่รักข้าวใหม่ปลามันแสดงความหวานชื่นใส่กันตลอดมื้อค่ำ)" },
+    { id: 106, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Be Snowed Under", pos: "idiom", th: "มีงานล้นมือ / ยุ่งมาก", ex: "I'm completely snowed under with paperwork at the end of the month. (ช่วงสิ้นเดือนฉันมีงานเอกสารท่วมหัวจนยุ่งสุดๆ)" },
+    { id: 107, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Be in Seventh Heaven", pos: "idiom", th: "มีความสุขอย่างล้นเหลือ", ex: "She was in seventh heaven when she won first prize in the contest. (เธอมีความสุขล้นฟ้าเมื่อคว้ารางวัลที่หนึ่งในการประกวด)" },
+    { id: 108, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Be in Two Minds", pos: "idiom", th: "ลังเล / ตัดสินใจไม่ได้", ex: "I'm in two minds about whether to accept the job offer or stay here. (ฉันยังลังเลสองจิตสองใจว่าจะรับข้อเสนองานใหม่หรืออยู่ที่เดิมดี)" },
+    { id: 109, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Be on the Mend", pos: "idiom", th: "กำลังฟื้นตัว / กำลังดีขึ้น", ex: "After a bad flu last week, he is finally on the mend. (หลังจากเป็นไข้หวัดใหญ่หนักเมื่อสัปดาห์ก่อน ในที่สุดเขาก็เริ่มอาการดีขึ้นแล้ว)" },
+    { id: 110, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Bean Counters", pos: "noun", th: "นักบัญชี / เจ้าหน้าที่การเงิน", ex: "The bean counters rejected our request for a bigger marketing budget. (ฝ่ายบัญชีไม่อนุมัติคำขอเพิ่มงบประมาณการตลาดของเรา)" },
+    { id: 111, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Beat Around the Bush", pos: "idiom", th: "พูดอ้อมค้อม / ไม่พูดตรงประเด็น", ex: "Stop beating around the bush and tell me what really happened. (เลิกพูดอ้อมค้อมแล้วบอกมาตรงๆ ว่าเกิดอะไรขึ้นกันแน่)" },
+    { id: 112, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Beat Someone to the Draw", pos: "idiom", th: "ลงมือก่อนคนอื่น", ex: "I was going to buy that jacket, but another shopper beat me to the draw. (ฉันกำลังจะซื้อแจ็กเก็ตตัวนั้น แต่ลูกค้าอีกคนชิงตัดหน้าซื้อไปก่อน)" },
+    { id: 113, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Beat Someone to the Punch", pos: "idiom", th: "ชิงลงมือก่อน / ทำบางอย่างก่อนอีกฝ่าย", ex: "Our rival company beat us to the punch by launching their app first. (บริษัทคู่แข่งชิงตัดหน้าเปิดตัวแอปพลิเคชันก่อนเรา)" },
+    { id: 114, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Beat the Drum for Something", pos: "idiom", th: "ประชาสัมพันธ์หรือสนับสนุนบางสิ่งอย่างแข็งขัน", ex: "She has been beating the drum for renewable energy for years. (เธอรณรงค์สนับสนุนพลังงานหมุนเวียนอย่างแข็งขันมาหลายปีแล้ว)" },
+    { id: 115, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Beauty Is Only Skin Deep", pos: "proverb", th: "ความงามเป็นเพียงสิ่งภายนอก", ex: "Kindness matters more than looks; after all, beauty is only skin deep. (ความมีน้ำใจสำคัญกว่ารูปลักษณ์ เพราะความสวยเป็นเพียงเปลือกนอกเท่านั้น)" },
+    { id: 116, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Bed of Roses", pos: "idiom", th: "สถานการณ์ที่สุขสบายและปราศจากปัญหา", ex: "Starting your own business is hard work—it's certainly no bed of roses. (การเริ่มต้นธุรกิจของตัวเองเป็นงานหนัก ไม่ได้โรยด้วยกลีบกุหลาบแน่นอน)" },
+    { id: 117, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Bedroom Eyes", pos: "noun", th: "สายตาที่แสดงความเย้ายวน", ex: "She gave him bedroom eyes from across the crowded room. (เธอส่งสายตาเย้ายวนให้เขาจากอีกฟากของห้องที่ผู้คนพลุกพล่าน)" },
+    { id: 118, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Bee in One’s Bonnet", pos: "idiom", th: "ความคิดหรือเรื่องที่หมกมุ่นอยู่ตลอดเวลา", ex: "He has a bee in his bonnet about organizing every single file alphabetically. (เขาหมกมุ่นอยู่กับการจัดเรียงไฟล์ทุกอันตามลำดับตัวอักษร)" },
+    { id: 119, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Beggar Thy Neighbor", pos: "idiom", th: "แสวงหาผลประโยชน์ให้ตนเองโดยทำให้ผู้อื่นเสียประโยชน์", ex: "Aggressive tariff hikes are often criticized as beggar-thy-neighbor policies. (การขึ้นภาษีอย่างรุนแรงมักถูกวิจารณ์ว่าเป็นนโยบายเอาตัวรอดโดยทำร้ายประเทศอื่น)" },
+    { id: 120, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Behind the Eight Ball", pos: "idiom", th: "ตกอยู่ในสถานการณ์เสียเปรียบ", ex: "Losing our main supplier put the company behind the eight ball. (การเสียซัพพลายเออร์หลักทำให้บริษัทตกอยู่ในสถานการณ์เสียเปรียบอย่างหนัก)" },
+    { id: 121, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Behind the Scenes", pos: "idiom", th: "เบื้องหลัง / โดยที่สาธารณชนไม่เห็น", ex: "A huge crew works behind the scenes to make the live show run smoothly. (ทีมงานเบื้องหลังจำนวนมากทำงานหนักเพื่อให้การแสดงสดราบรื่น)" },
+    { id: 122, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Behind the Times", pos: "idiom", th: "ล้าสมัย / ไม่ทันยุค", ex: "That store still doesn't accept card payments; they are so behind the times. (ร้านนั้นยังไม่รับจ่ายผ่านบัตรเลย พวกเขาล้าสมัยสุดๆ)" },
+    { id: 123, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Bell the Cat", pos: "idiom", th: "กล้าเสี่ยงทำสิ่งที่ยากหรืออันตรายเพื่อประโยชน์ส่วนรวม", ex: "Everyone wants to complain to the boss, but no one is willing to bell the cat. (ทุกคนอยากบ่นเจ้านาย แต่ไม่มีใครกล้าเสี่ยงเป็นตัวแทนเข้าไปพูด)" },
+    { id: 124, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Bells and Whistles", pos: "noun", th: "คุณสมบัติพิเศษหรือของตกแต่งเพิ่มเติม", ex: "I just want a simple phone without all the fancy bells and whistles. (ฉันแค่อยากได้โทรศัพท์เรียบง่ายที่ไม่มีลูกเล่นฟุ่มเฟือยอะไรมากมาย)" },
+    { id: 125, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Belly Laugh", pos: "noun", th: "การหัวเราะอย่างเต็มเสียง", ex: "The comedian's final joke gave the whole audience a good belly laugh. (มุกตลกสุดท้ายของนักแสดงทำให้ผู้ชมทั้งห้องหัวเราะก๊ากอย่างเต็มเสียง)" },
+    { id: 126, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Bend an Elbow", pos: "idiom", th: "ดื่มเครื่องดื่มแอลกอฮอล์", ex: "Let's meet at the bar after work to bend an elbow and catch up. (หลังเลิกงานไปเจอกันที่บาร์เพื่อดื่มสังสรรค์และคุยอัปเดตชีวิตกันเถอะ)" },
+    { id: 127, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Best Thing Since Sliced Bread", pos: "idiom", th: "สิ่งที่ยอดเยี่ยมหรือน่าประทับใจมาก", ex: "This cordless vacuum cleaner is the best thing since sliced bread! (เครื่องดูดฝุ่นไร้สายเครื่องนี้ยอดเยี่ยมที่สุดเท่าที่เคยมีมาเลย!)" },
+    { id: 128, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Best of Both Worlds", pos: "idiom", th: "ได้รับข้อดีจากทั้งสองทาง", ex: "Working remotely lets me enjoy the best of both worlds: career and family time. (การทำงานทางไกลทำให้ฉันได้ข้อดีทั้งสองอย่าง ทั้งงานและเวลาให้ครอบครัว)" },
+    { id: 129, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Bet One’s Bottom Dollar", pos: "idiom", th: "มั่นใจอย่างยิ่ง / พนันได้เลยว่าเป็นเช่นนั้น", ex: "You can bet your bottom dollar that traffic will be terrible on Friday evening. (พนันได้เลยว่าเย็นวันศุกร์รถต้องติดมหาศาลแน่นอน)" },
+    { id: 130, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Bet the Farm", pos: "idiom", th: "เสี่ยงทุกสิ่งที่มี", ex: "They bet the farm on this new technology, hoping it will dominate the market. (พวกเขาทุ่มหมดหน้าตักกับเทคโนโลยีใหม่นี้ โดยหวังว่ามันจะครองตลาดได้)" },
+    { id: 131, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Better Late Than Never", pos: "proverb", th: "มาช้าดีกว่าไม่มาเลย", ex: "He finally finished his degree at age 45—better late than never! (ในที่สุดเขาก็เรียนจบปริญญาตอนอายุ 45 ปี มาช้าก็ยังดีกว่าไม่มาเลย!)" },
+    { id: 132, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Between a Rock and a Hard Place", pos: "idiom", th: "ตกอยู่ในสถานการณ์ที่เลือกทางไหนก็ลำบาก", ex: "I'm between a rock and a hard place: either I take a pay cut or lose my job. (ฉันตกอยู่ในภาวะกลืนไม่เข้าคายไม่ออก จะยอมลดเงินเดือนหรือจะตกงานดี)" },
+    { id: 133, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Between the Devil and the Deep Blue Sea", pos: "idiom", th: "อยู่ระหว่างสองทางเลือกที่เลวร้าย", ex: "Staying in a toxic job or being unemployed felt like being between the devil and the deep blue sea. (การทนทำงานในที่แย่ๆ หรือการตกงานทำให้รู้สึกเหมือนหนีเสือปะจระเข้)" },
+    { id: 134, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Beyond the Pale", pos: "idiom", th: "ยอมรับไม่ได้ / เกินขอบเขตที่สังคมยอมรับ", ex: "Cheating in a charity match is completely beyond the pale. (การโกงในการแข่งขันการกุศลเป็นเรื่องที่รับไม่ได้อย่างสิ้นเชิง)" },
+    { id: 135, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Beyond the Shadow of a Doubt", pos: "idiom", th: "อย่างปราศจากข้อสงสัย", ex: "The DNA evidence proved his innocence beyond the shadow of a doubt. (หลักฐานดีเอ็นเอพิสูจน์ความบริสุทธิ์ของเขาอย่างปราศจากข้อสงสัย)" },
+    { id: 136, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Big Apple", pos: "noun", th: "ฉายาของนครนิวยอร์ก", ex: "We are planning a sightseeing trip to the Big Apple this autumn. (เรากำลังวางแผนไปเที่ยวชมเมืองนิวยอร์กในฤดูใบไม้ร่วงนี้)" },
+    { id: 137, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Big Brother", pos: "noun", th: "ผู้มีอำนาจที่คอยสอดส่องหรือควบคุมผู้อื่น", ex: "Many citizens worry about Big Brother surveillance through public cameras. (ประชาชนจำนวนมากกังวลเรื่องการสอดส่องควบคุมจากภาครัฐผ่านกล้องสาธารณะ)" },
+    { id: 138, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Big Cheese", pos: "noun", th: "บุคคลสำคัญ / ผู้มีอิทธิพล", ex: "He used to be a big cheese in the banking industry before retiring. (เขาเคยเป็นผู้มีอิทธิพลระดับบิ๊กในวงการธนาคารก่อนเกษียณ)" },
+    { id: 139, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Big Deal", pos: "idiom", th: "เรื่องสำคัญ / เรื่องใหญ่", ex: "Graduating with honors is a really big deal for our family. (การเรียนจบเกียรตินิยมเป็นเรื่องใหญ่มากสำหรับครอบครัวของเรา)" },
+    { id: 140, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Big Fish", pos: "noun", th: "บุคคลสำคัญหรือผู้มีอำนาจ", ex: "She preferred being a big fish in a small pond rather than joining a giant firm. (เธอชอบเป็นคนสำคัญในบริษัทเล็กๆ มากกว่าไปอยู่ในองค์กรยักษ์ใหญ่)" },
+    { id: 141, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Big Picture", pos: "idiom", th: "ภาพรวม / มองสถานการณ์ทั้งหมด", ex: "Don't get lost in minor details; try to look at the big picture. (อย่ามัวแต่จมอยู่กับรายละเอียดเล็กน้อย พยายามมองภาพรวมเข้าไว้)" },
+    { id: 142, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Big Time", pos: "adverbial phrase", th: "อย่างมาก / อย่างยิ่ง", ex: "If we miss this flight, we're going to be in trouble big time. (ถ้าเราตกเครื่องเที่ยวบินนี้ เราจะเดือดร้อนหนักมากแน่นอน)" },
+    { id: 143, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Birds of a Feather", pos: "idiom", th: "คนประเภทเดียวกันมักคบหากัน", ex: "Both of them love extreme sports—birds of a feather flock together. (ทั้งคู่ชอบกีฬาเอ็กซ์ตรีมเหมือนกัน คนคอเดียวกันย่อมคบหากัน)" },
+    { id: 144, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Bite Off More Than You Can Chew", pos: "idiom", th: "รับภาระมากเกินกว่าที่ตนจะจัดการไหว", ex: "Taking six classes while working full-time is biting off more than you can chew. (การลงเรียนหกวิชาพร้อมกับทำงานประจำเป็นการรับภาระเกินกำลังตัวเอง)" },
+    { id: 145, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Bite the Bullet", pos: "idiom", th: "อดทนเผชิญหน้ากับสิ่งที่ยากลำบาก", ex: "I hate needles, so I just had to bite the bullet and get the vaccine. (ฉันเกลียดเข็มฉีดยา แต่ก็ต้องกัดฟันทนฉีดวัคซีนให้เสร็จ)" },
+    { id: 146, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Bite the Hand That Feeds You", pos: "idiom", th: "ทำร้ายหรือทรยศผู้ที่เคยช่วยเหลือตน", ex: "Criticizing the mentor who gave you your first job is biting the hand that feeds you. (การวิจารณ์พี่เลี้ยงที่ให้โอกาสงานแรกแก่คุณเป็นการเนรคุณผู้มีพระคุณ)" },
+    { id: 147, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Bitter Pill to Swallow", pos: "idiom", th: "ความจริงอันเจ็บปวดที่ยากจะยอมรับ", ex: "Losing the championship in the final seconds was a bitter pill to swallow. (การแพ้ชิงแชมป์ในวินาทีสุดท้ายเป็นความจริงอันขมขื่นที่ทำใจยอมรับได้ยาก)" },
+    { id: 148, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Black Eye", pos: "idiom", th: "ความเสียหายต่อชื่อเสียง", ex: "The data scandal gave the tech company a major black eye. (เรื่องอื้อฉาวข้อมูลรั่วไหลสร้างความเสียหายต่อชื่อเสียงของบริษัทเทคโนโลยีอย่างหนัก)" },
+    { id: 149, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Black Sheep", pos: "noun", th: "คนที่แตกต่างหรือเป็นแกะดำของครอบครัวหรือกลุ่ม", ex: "While everyone in his family became doctors, he was the black sheep who became a rock musician. (ขณะที่ทุกคนในบ้านเป็นหมอ เขาเป็นแกะดำที่เลือกเป็นนักดนตรีร็อก)" },
+    { id: 150, cat: "3", catName: "ชุดที่ 3 (101–150)", en: "Black and White", pos: "idiom", th: "ชัดเจน / แบ่งแยกถูกผิดอย่างเด็ดขาด", ex: "Moral issues are rarely simple; they are seldom just black and white. (ปัญหาทางศีลธรรมไม่ค่อยเรียบง่าย ไม่ค่อยแบ่งถูกผิดชัดเจนขาวกับดำ)" },
+    { id: 151, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Black-and-Blue", pos: "adjective", th: "ฟกช้ำดำเขียว", ex: "After falling off his bicycle, his arm was black-and-blue for days. (หลังจากตกจักรยาน แขนของเขาก็ฟกช้ำดำเขียวอยู่หลายวัน)" },
+    { id: 152, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Black Market", pos: "noun", th: "ตลาดมืด / การซื้อขายสินค้าผิดกฎหมาย", ex: "Concert tickets sold out instantly and appeared on the black market at triple the price. (ตั๋วคอนเสิร์ตขายหมดเกลี้ยงทันทีและไปโผล่ในตลาดมืดด้วยราคาแพงขึ้นสามเท่า)" },
+    { id: 153, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Black Out", pos: "phrasal verb", th: "หมดสติ / ไฟดับ / ทำให้มืดลง", ex: "He stood up too quickly and almost blacked out from dizziness. (เขาลุกขึ้นยืนเร็วเกินไปจนเกือบหน้ามืดเป็นลมหมดสติ)" },
+    { id: 154, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Black Tie Event", pos: "noun", th: "งานเลี้ยงที่กำหนดให้แต่งกายอย่างเป็นทางการ", ex: "The charity gala is a black tie event, so you'll need to wear a tuxedo. (งานกาล่าการกุศลเป็นงานทางการเต็มรูปแบบ คุณต้องสวมชุดทักซิโด้)" },
+    { id: 155, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Blank Cheque", pos: "noun", th: "การให้อิสระในการตัดสินใจหรือใช้จ่ายโดยไม่มีข้อจำกัด", ex: "The director was given a blank cheque to design the new museum. (ผู้อำนวยการได้รับอิสระเต็มที่ในการออกแบบพิพิธภัณฑ์แห่งใหม่)" },
+    { id: 156, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Blaze a Trail", pos: "idiom", th: "บุกเบิกเส้นทางใหม่ / เป็นผู้ริเริ่ม", ex: "She blazed a trail for women in aerospace engineering. (เธอบุกเบิกเส้นทางใหม่ให้กับผู้หญิงในสายงานวิศวกรรมการบินและอวกาศ)" },
+    { id: 157, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Blessing in Disguise", pos: "idiom", th: "เรื่องร้ายที่กลายเป็นดี", ex: "Missing that train was a blessing in disguise because I met an old friend at the station. (การตกรถไฟขบวนนั้นกลายเป็นเรื่องดีเพราะทำให้ฉันได้เจอเพื่อนเก่าที่สถานี)" },
+    { id: 158, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Blind as a Bat", pos: "simile", th: "สายตาไม่ดีมาก / มองไม่ค่อยเห็น", ex: "Without my glasses, I'm as blind as a bat! (ถ้าไม่ใส่แว่น ฉันมองอะไรแทบไม่เห็นเลย!)" },
+    { id: 159, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Blow a Fuse", pos: "idiom", th: "โกรธจัด / โมโหจนควบคุมอารมณ์ไม่อยู่", ex: "My dad blew a fuse when he saw the dent on his new car. (พ่อของฉันโกรธจัดเมื่อเห็นรอยบุบบนรถคันใหม่)" },
+    { id: 160, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Blow Hot and Cold", pos: "idiom", th: "เปลี่ยนใจไปมา / เดี๋ยวดีเดี๋ยวร้าย", ex: "He keeps blowing hot and cold about joining our startup team. (เขาเปลี่ยนใจไปมาเดี๋ยวเอาด้วยเดี๋ยวไม่เอาด้วยเรื่องเข้าร่วมทีมสตาร์ทอัพ)" },
+    { id: 161, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Blow One's Own Trumpet", pos: "idiom", th: "โอ้อวด / ยกย่องตัวเอง", ex: "I don't like to blow my own trumpet, but my sales numbers were the highest this year. (ฉันไม่อยากจะอวดตัวเองหรอกนะ แต่ยอดขายของฉันสูงที่สุดในปีนี้)" },
+    { id: 162, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Blow Something Out of Proportion", pos: "idiom", th: "ขยายเรื่องเล็กให้กลายเป็นเรื่องใหญ่", ex: "It was just a minor typo—don't blow it out of proportion. (มันเป็นแค่คำพิมพ์ผิดเล็กน้อย อย่าขยายความให้เป็นเรื่องใหญ่โตเลย)" },
+    { id: 163, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Blue Blood", pos: "noun", th: "ผู้มีเชื้อสายชนชั้นสูง", ex: "The historic mansion has belonged to families of blue blood for centuries. (คฤหาสน์เก่าแก่แห่งนี้เป็นสมบัติของตระกูลชนชั้นสูงมาหลายศตวรรษ)" },
+    { id: 164, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Blue Collar", pos: "adjective", th: "เกี่ยวกับแรงงานที่ทำงานใช้แรงกาย", ex: "The town relies heavily on blue-collar manufacturing jobs. (เมืองนี้พึ่งพาการจ้างงานภาคการผลิตที่ใช้แรงงานเป็นหลัก)" },
+    { id: 165, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Blue in the Face", pos: "idiom", th: "พูดหรือพยายามซ้ำ ๆ จนหมดแรงแต่ก็ไม่เกิดผล", ex: "You can argue until you're blue in the face, but he won't change his mind. (คุณจะเถียงจนปากเปียกปากแฉะเขาก็ไม่เปลี่ยนใจหรอก)" },
+    { id: 166, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Body and Soul", pos: "phrase", th: "ทั้งร่างกายและจิตใจ / อย่างเต็มที่", ex: "She dedicated herself body and soul to rescuing stray animals. (เธอทุ่มเททั้งกายและใจให้กับการช่วยเหลือสัตว์จรจัด)" },
+    { id: 167, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Bolt from the Blue", pos: "idiom", th: "เหตุการณ์ที่เกิดขึ้นอย่างไม่คาดคิด", ex: "His sudden resignation came as a complete bolt from the blue. (การลาออกอย่างกะทันหันของเขาเป็นเรื่องที่ไม่มีใครคาดคิดมาก่อน)" },
+    { id: 168, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Bone to Pick", pos: "idiom", th: "เรื่องที่ต้องการสะสางหรือโต้แย้งกับใครบางคน", ex: "Hey, I have a bone to pick with you about eating my leftovers! (นี่ ฉันมีเรื่องต้องเคลียร์กับนายหน่อยเรื่องแอบกินอาหารที่ฉันเหลือไว้!)" },
+    { id: 169, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Born with a Silver Spoon in One's Mouth", pos: "idiom", th: "เกิดมาในครอบครัวร่ำรวย", ex: "Having been born with a silver spoon in his mouth, he never worried about tuition fees. (เพราะเกิดมาบนกองเงินกองทอง เขาจึงไม่เคยต้องกังวลเรื่องค่าเล่าเรียน)" },
+    { id: 170, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Bottom Line", pos: "noun", th: "ประเด็นสำคัญที่สุด / ผลลัพธ์สุดท้าย", ex: "The bottom line is that we need to cut costs to stay profitable. (ประเด็นสำคัญที่สุดคือเราต้องลดต้นทุนเพื่อรักษาผลกำไร)" },
+    { id: 171, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Break a Leg", pos: "idiom", th: "ขอให้โชคดี (มักใช้ก่อนการแสดง)", ex: "You're going to be amazing on stage tonight—break a leg! (คืนนี้คุณต้องแสดงบนเวทีได้ยอดเยี่ยมแน่ ขอให้โชคดีนะ!)" },
+    { id: 172, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Break Even", pos: "idiom", th: "ไม่ได้กำไรและไม่ขาดทุน", ex: "It took the café eight months to break even on its initial investment. (คาเฟ่ใช้เวลาแปดเดือนกว่าจะคืนทุนโดยไม่ขาดทุน)" },
+    { id: 173, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Break the Ice", pos: "idiom", th: "เริ่มต้นบทสนทนาเพื่อลดความประหม่า", ex: "Playing a quick trivia game helped break the ice at the workshop. (การเล่นเกมตอบคำถามสั้นๆ ช่วยละลายพฤติกรรมในเวิร์กชอปได้เป็นอย่างดี)" },
+    { id: 174, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Break the Bank", pos: "idiom", th: "ใช้เงินจำนวนมากจนเกินกำลัง / ทำให้หมดตัว", ex: "This budget-friendly hotel gives great comfort without breaking the bank. (โรงแรมราคาย่อมเยาแห่งนี้ให้ความสะดวกสบายโดยไม่ทำให้กระเป๋าฉีก)" },
+    { id: 175, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Bring Home the Bacon", pos: "idiom", th: "หาเลี้ยงครอบครัว / หาเงินมาจุนเจือบ้าน", ex: "She works two jobs to bring home the bacon for her kids. (เธอทำงานสองอย่างเพื่อหาเงินมาเลี้ยงดูลูกๆ)" },
+    { id: 176, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Bring Something to the Table", pos: "idiom", th: "นำความสามารถหรือคุณค่ามาเสนอ", ex: "Each member of our team brings unique skills to the table. (สมาชิกแต่ละคนในทีมนำทักษะเฉพาะตัวมาช่วยสร้างคุณค่าให้งาน)" },
+    { id: 177, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Burn Bridges", pos: "idiom", th: "ทำลายความสัมพันธ์จนยากจะกลับไปเหมือนเดิม", ex: "Always leave a job politely; you never want to burn bridges in your industry. (ลาออกจากงานอย่างสุภาพเสมอ อย่าทำลายความสัมพันธ์ในสายอาชีพเดียวกัน)" },
+    { id: 178, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Burn the Midnight Oil", pos: "idiom", th: "ทำงานหรืออ่านหนังสือจนดึก", ex: "Students often burn the midnight oil during final exam week. (นักเรียนมักอ่านหนังสือโต้รุ่งจนดึกดื่นในช่วงสัปดาห์สอบปลายภาค)" },
+    { id: 179, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Burn One's Fingers", pos: "idiom", th: "ได้รับผลเสียจากการเข้าไปยุ่งเกี่ยวกับบางสิ่ง", ex: "He burned his fingers investing in risky stocks without doing research. (เขาเจ็บตัวหนักจากการไปลงทุนในหุ้นเสี่ยงๆ โดยไม่ศึกษาข้อมูล)" },
+    { id: 180, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Burning Question", pos: "noun", th: "คำถามสำคัญที่ทุกคนต้องการคำตอบ", ex: "The burning question is whether the company will expand overseas this year. (คำถามสำคัญที่ทุกคนอยากรู้คือปีนี้บริษัทจะขยายสาขาไปต่างประเทศหรือไม่)" },
+    { id: 181, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Bury the Hatchet", pos: "idiom", th: "ยุติความบาดหมาง / คืนดีกัน", ex: "After years of not speaking, the two brothers finally buried the hatchet. (หลังจากไม่คุยกันมาหลายปี พี่น้องสองคนก็ยอมสงบศึกและคืนดีกันในที่สุด)" },
+    { id: 182, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Butter Someone Up", pos: "idiom", th: "ประจบประแจงเพื่อหวังผลประโยชน์", ex: "He's only buttering the boss up because he wants Friday off. (เขาแค่ประจบเจ้านายเพราะอยากขอลาหยุดวันศุกร์)" },
+    { id: 183, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "By and Large", pos: "adverb", th: "โดยทั่วไป / เมื่อพิจารณาโดยรวม", ex: "By and large, customers are satisfied with the new delivery service. (โดยรวมแล้ว ลูกค้าพึงพอใจกับบริการจัดส่งแบบใหม่)" },
+    { id: 184, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "By the Book", pos: "idiom", th: "ทำตามกฎระเบียบอย่างเคร่งครัด", ex: "Our auditor does everything strictly by the book. (ผู้ตรวจสอบบัญชีของเราทำทุกอย่างตามกฎระเบียบอย่างเคร่งครัด)" },
+    { id: 185, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Call It a Day", pos: "idiom", th: "หยุดทำงานในวันนี้", ex: "We've painted three rooms already; let's call it a day and rest. (เราทาสีไปสามห้องแล้ว วันนี้พอแค่นี้แล้วพักผ่อนกันเถอะ)" },
+    { id: 186, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Call the Shots", pos: "idiom", th: "เป็นผู้ตัดสินใจ / เป็นผู้ควบคุมสถานการณ์", ex: "As the lead architect, she calls the shots on all structural changes. (ในฐานะสถาปนิกหลัก เธอเป็นผู้ตัดสินใจสูงสุดเรื่องการปรับโครงสร้างทั้งหมด)" },
+    { id: 187, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Calm Before the Storm", pos: "idiom", th: "ช่วงสงบก่อนที่จะเกิดเหตุการณ์วุ่นวาย", ex: "The store is quiet right now, but it's just the calm before the storm of Black Friday. (ตอนนี้ร้านยังเงียบอยู่ แต่นี่เป็นแค่ความสงบก่อนพายุช้อปปิ้งวันแบล็กฟรายเดย์จะเข้า)" },
+    { id: 188, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Can't Hold a Candle to", pos: "idiom", th: "ไม่อาจเทียบชั้นกับ", ex: "Store-bought cookies can't hold a candle to my grandmother's homemade ones. (คุกกี้ซื้อตามร้านเทียบไม่ติดกับคุกกี้โฮมเมดของคุณยายฉันเลย)" },
+    { id: 189, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Carry the Can", pos: "idiom", th: "รับผิดแทนผู้อื่น", ex: "When the project failed, the junior manager was forced to carry the can. (เมื่อโครงการล้มเหลว ผู้จัดการระดับต้นกลับถูกบังคับให้รับผิดแทน)" },
+    { id: 190, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Cash Cow", pos: "noun", th: "แหล่งรายได้ที่สร้างกำไรอย่างต่อเนื่อง", ex: "The smartphone app has become the company's biggest cash cow. (แอปพลิเคชันบนสมาร์ทโฟนกลายเป็นบ่อเงินบ่อทองที่ทำกำไรหลักให้บริษัท)" },
+    { id: 191, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Castles in the Air", pos: "idiom", th: "ความฝันหรือแผนการที่เป็นไปไม่ได้", ex: "Stop building castles in the air and focus on realistic goals. (เลิกวาดวิมานในอากาศแล้วหันมาโฟกัสเป้าหมายที่ทำได้จริงเถอะ)" },
+    { id: 192, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Cat Got Your Tongue?", pos: "idiom", th: "ทำไมเงียบไปล่ะ? / ไม่มีอะไรจะพูดหรือ?", ex: "You usually have so many opinions—what's wrong, cat got your tongue? (ปกติคุณออกความเห็นเก่งนี่นา เป็นอะไรไป ทำไมเงียบกริบเลยล่ะ?)" },
+    { id: 193, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Catch Someone Red-Handed", pos: "idiom", th: "จับได้คาหนังคาเขา", ex: "Security caught the shoplifter red-handed putting watches into his bag. (รปภ. จับขโมยได้คาหนังคาเขาขณะกำลังยัดนาฬิกาใส่กระเป๋า)" },
+    { id: 194, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Change of Heart", pos: "noun", th: "การเปลี่ยนใจ / เปลี่ยนความรู้สึก", ex: "She planned to move abroad, but had a change of heart and stayed home. (เธอวางแผนจะย้ายไปอยู่ต่างประเทศ แต่เกิดเปลี่ยนใจและอยู่บ้านต่อ)" },
+    { id: 195, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Cheap as Chips", pos: "idiom", th: "ถูกมาก", ex: "We bought fresh mangoes at the local market that were cheap as chips. (เราซื้อมะม่วงสดที่ตลาดท้องถิ่นในราคาถูกแสนถูก)" },
+    { id: 196, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Chip on One's Shoulder", pos: "idiom", th: "มีความขุ่นเคืองหรือรู้สึกว่าตนถูกดูถูก", ex: "He acts defensive because he has a chip on his shoulder about not going to college. (เขาทำตัวตั้งแง่เพราะมีปมขุ่นเคืองใจเรื่องที่ไม่ได้เรียนต่อมหาวิทยาลัย)" },
+    { id: 197, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Clam Up", pos: "phrasal verb", th: "เงียบกริบ / ไม่ยอมพูด", ex: "Whenever anyone asks about his past, he immediately clams up. (เมื่อไหร่ก็ตามที่มีคนถามเรื่องอดีตของเขา เขาจะปิดปากเงียบทันที)" },
+    { id: 198, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Clean as a Whistle", pos: "idiom", th: "สะอาดหมดจด / ไม่มีความผิด", ex: "The police checked his background, and his record is clean as a whistle. (ตำรวจตรวจสอบประวัติของเขาแล้ว พบว่าขาวสะอาดไม่มีความผิดใดๆ)" },
+    { id: 199, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Clear as Mud", pos: "idiom", th: "ไม่ชัดเจนเลย / ยิ่งอธิบายยิ่งงง", ex: "His technical explanation of the tax code was as clear as mud. (คำอธิบายเชิงเทคนิคเรื่องประมวลรัษฎากรของเขาฟังแล้วงงเป็นไก่ตาแตก)" },
+    { id: 200, cat: "4", catName: "ชุดที่ 4 (151–200)", en: "Close but No Cigar", pos: "idiom", th: "เกือบสำเร็จแล้วแต่ยังไม่ถึงเป้าหมาย", ex: "Your guess of 99 was close, but no cigar—the answer is 100. (คำทายของคุณที่ตอบ 99 ใกล้เคียงมากแต่ยังไม่ถูก คำตอบคือ 100)" }
+  ];
+
+  document.getElementById("totalSubtitle").textContent = `รวมทั้งหมด ${allCards.length} สำนวน (ปัดขวา = รู้ / ปัดซ้าย = ทวน)`;
+
+  let deck = [];
+  let currentIndex = 0;
+  let knownList = [];
+  let unknownList = [];
+  let isReviewMode = false;
+  let isAnimating = false;
+
+  const flashcard = document.getElementById("flashcard");
+  const swipeWrapper = document.getElementById("swipeWrapper");
+  const stampKnown = document.getElementById("stampKnown");
+  const stampUnknown = document.getElementById("stampUnknown");
+  const posPill = document.getElementById("posPill");
+  const idiomText = document.getElementById("idiomText");
+  const meaningLabel = document.getElementById("meaningLabel");
+  const meaningText = document.getElementById("meaningText");
+  const exampleText = document.getElementById("exampleText");
+  const cardCatFront = document.getElementById("cardCatFront");
+  const cardCatBack = document.getElementById("cardCatBack");
+  const cardNumFront = document.getElementById("cardNumFront");
+  const cardNumBack = document.getElementById("cardNumBack");
+  const counterText = document.getElementById("counterText");
+  const progressFill = document.getElementById("progressFill");
+  const modeBadge = document.getElementById("modeBadge");
+  const studyArea = document.getElementById("studyArea");
+  const summaryArea = document.getElementById("summaryArea");
+
+  function initDeck(cards, review = false) {
+    deck = [...cards];
+    currentIndex = 0;
+    knownList = [];
+    unknownList = [];
+    isReviewMode = review;
+    isAnimating = false;
+
+    studyArea.style.display = "block";
+    summaryArea.style.display = "none";
+    modeBadge.innerHTML = isReviewMode ? '<span class="badge-review">โหมดทวนคำที่ปัดซ้าย</span>' : '';
+
+    renderCard(true);
+  }
+
+  function changeCategory() {
+    const selected = document.getElementById("categorySelect").value;
+    const filtered = selected === "all"
+      ? allCards
+      : allCards.filter(item => item.cat === selected);
+    initDeck(filtered, false);
+  }
+
+  function shuffleDeck() {
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    currentIndex = 0;
+    knownList = [];
+    unknownList = [];
+    studyArea.style.display = "block";
+    summaryArea.style.display = "none";
+    renderCard(true);
+  }
+
+  function resetCardPosition() {
+    swipeWrapper.classList.add("dragging");
+    swipeWrapper.style.transform = "translateX(0px) rotate(0deg)";
+    swipeWrapper.style.opacity = "1";
+    stampKnown.style.opacity = "0";
+    stampUnknown.style.opacity = "0";
+    void swipeWrapper.offsetWidth;
+    swipeWrapper.classList.remove("dragging");
+  }
+
+  function renderCard(instant = false) {
+    flashcard.classList.remove("is-flipped");
+    resetCardPosition();
+    const item = deck[currentIndex];
+
+    const updateContent = () => {
+      posPill.textContent = item.pos;
+      idiomText.textContent = item.en;
+      meaningLabel.textContent = `คำแปล (${item.pos})`;
+      meaningText.textContent = item.th;
+      exampleText.textContent = item.ex;
+      cardCatFront.textContent = item.catName;
+      cardCatBack.textContent = item.catName;
+      cardNumFront.textContent = `#${item.id}`;
+      cardNumBack.textContent = `#${item.id}`;
+    };
+
+    if (instant) {
+      updateContent();
+    } else {
+      setTimeout(updateContent, 60);
+    }
+
+    counterText.textContent = `การ์ดที่ ${currentIndex + 1} / ${deck.length}`;
+    const percent = (currentIndex / deck.length) * 100;
+    progressFill.style.width = `${percent}%`;
+  }
+
+  function flipCard() {
+    if (isAnimating) return;
+    flashcard.classList.toggle("is-flipped");
+  }
+
+  function triggerSwipe(direction) {
+    if (isAnimating) return;
+    isAnimating = true;
+
+    const isRight = direction === "right";
+    const flyX = isRight ? window.innerWidth * 1.1 : -window.innerWidth * 1.1;
+    const rotateDeg = isRight ? 18 : -18;
+
+    stampKnown.style.opacity = isRight ? "1" : "0";
+    stampUnknown.style.opacity = isRight ? "0" : "1";
+
+    swipeWrapper.classList.remove("dragging");
+    swipeWrapper.style.transform = `translateX(${flyX}px) rotate(${rotateDeg}deg)`;
+    swipeWrapper.style.opacity = "0";
+
+    setTimeout(() => {
+      const currentCard = deck[currentIndex];
+      if (isRight) {
+        knownList.push(currentCard);
+      } else {
+        unknownList.push(currentCard);
+      }
+
+      currentIndex++;
+      isAnimating = false;
+      if (currentIndex < deck.length) {
+        renderCard(true);
+      } else {
+        showSummary();
+      }
+    }, 260);
+  }
+
+  // Touch & Mouse Swipe Gesture Handling
+  let startX = 0;
+  let startY = 0;
+  let currentX = 0;
+  let isDragging = false;
+  let hasMoved = false;
+
+  const scene = document.getElementById("cardScene");
+
+  function onPointerDown(e) {
+    if (isAnimating) return;
+    const point = e.touches ? e.touches[0] : e;
+    startX = point.clientX;
+    startY = point.clientY;
+    currentX = 0;
+    isDragging = true;
+    hasMoved = false;
+    swipeWrapper.classList.add("dragging");
+  }
+
+  function onPointerMove(e) {
+    if (!isDragging || isAnimating) return;
+    const point = e.touches ? e.touches[0] : e;
+    const dx = point.clientX - startX;
+    const dy = point.clientY - startY;
+
+    if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+      hasMoved = true;
+    }
+
+    if (Math.abs(dx) > Math.abs(dy)) {
+      if (e.cancelable) e.preventDefault();
+      currentX = dx;
+      const rotate = dx * 0.05;
+      swipeWrapper.style.transform = `translateX(${dx}px) rotate(${rotate}deg)`;
+
+      const threshold = 95;
+      if (dx > 15) {
+        stampKnown.style.opacity = Math.min(dx / threshold, 1).toFixed(2);
+        stampUnknown.style.opacity = "0";
+      } else if (dx < -15) {
+        stampUnknown.style.opacity = Math.min(Math.abs(dx) / threshold, 1).toFixed(2);
+        stampKnown.style.opacity = "0";
+      } else {
+        stampKnown.style.opacity = "0";
+        stampUnknown.style.opacity = "0";
+      }
+    }
+  }
+
+  function onPointerUp() {
+    if (!isDragging) return;
+    isDragging = false;
+    swipeWrapper.classList.remove("dragging");
+
+    if (!hasMoved) {
+      flipCard();
+      return;
+    }
+
+    const swipeThreshold = 90;
+    if (currentX > swipeThreshold) {
+      triggerSwipe("right");
+    } else if (currentX < -swipeThreshold) {
+      triggerSwipe("left");
+    } else {
+      resetCardPosition();
+    }
+  }
+
+  scene.addEventListener("touchstart", onPointerDown, { passive: true });
+  scene.addEventListener("touchmove", onPointerMove, { passive: false });
+  scene.addEventListener("touchend", onPointerUp);
+
+  scene.addEventListener("mousedown", onPointerDown);
+  window.addEventListener("mousemove", onPointerMove);
+  window.addEventListener("mouseup", onPointerUp);
+
+  // Keyboard shortcuts (Left / Right / Space)
+  window.addEventListener("keydown", (e) => {
+    if (studyArea.style.display === "none") return;
+    if (e.key === "ArrowRight") triggerSwipe("right");
+    else if (e.key === "ArrowLeft") triggerSwipe("left");
+    else if (e.key === " ") { e.preventDefault(); flipCard(); }
+  });
+
+  function showSummary() {
+    progressFill.style.width = "100%";
+    studyArea.style.display = "none";
+    summaryArea.style.display = "block";
+
+    document.getElementById("knownCount").textContent = knownList.length;
+    document.getElementById("unknownCount").textContent = unknownList.length;
+
+    const reviewBtn = document.getElementById("reviewBtn");
+    if (unknownList.length > 0) {
+      reviewBtn.style.display = "flex";
+      reviewBtn.textContent = `🔁 ทวนเฉพาะคำที่ปัดซ้าย (${unknownList.length} คำ)`;
+      document.getElementById("summaryTitle").textContent = "จบรอบนี้แล้ว!";
+      document.getElementById("summaryDesc").textContent = "มาทวนสำนวนที่ปัดซ้ายเก็บไว้กันต่อได้เลย";
+    } else {
+      reviewBtn.style.display = "none";
+      document.getElementById("summaryTitle").textContent = "ยอดเยี่ยม! จำได้ครบทุกคำ 🎉";
+      document.getElementById("summaryDesc").textContent = "คุณปัดขวาจำได้ครบ 100% แล้ว";
+    }
+  }
+
+  function startReview() {
+    if (unknownList.length > 0) {
+      initDeck(unknownList, true);
+    }
+  }
+
+  changeCategory();
+</script>
+</body>
+</html>
